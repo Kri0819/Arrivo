@@ -13,8 +13,9 @@ import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
 import { ShareStopModal } from "@/components/share/ShareStopModal";
 import { computeTripPlan } from "@/lib/timeCalculation";
-import { formatDateWithWeekday } from "@/lib/dateUtils";
+import { formatDateWithWeekday, formatTime, diffMinutes } from "@/lib/dateUtils";
 import { resetTripProgress } from "@/lib/tripProgress";
+import { computeJourneyProgress } from "@/lib/journeyNodes";
 import { getSuggestedPreparationMinutes } from "@/lib/prepSuggestions";
 import { createEmptyStop, Stop } from "@/types/stop";
 import { EmptyState } from "@/components/home/EmptyState";
@@ -74,7 +75,34 @@ export default function TripDetailPage() {
           {orderedStops.length === 0 ? (
             <EmptyState title="這個行程還沒有停靠點" subtitle="編輯行程以新增停靠點。" />
           ) : (
-            <StopTimeline trip={trip} plan={plan} now={now} />
+            <>
+              {(() => {
+                const progress = computeJourneyProgress(trip, plan, now);
+                const firstStopPlan = plan.stopPlans[0];
+                const totalMinutes =
+                  plan.prepStartAt && firstStopPlan
+                    ? diffMinutes(firstStopPlan.targetArrivalAt, plan.prepStartAt)
+                    : null;
+                return (
+                  <div className="mb-5 rounded-xl2 border border-ink-100 bg-white p-4 shadow-soft">
+                    <p className="text-sm text-ink-500">
+                      {formatDateWithWeekday(trip.date)}
+                      {firstStopPlan && ` ${formatTime(firstStopPlan.targetArrivalAt)} 抵達`}
+                    </p>
+                    <p className="mt-1 text-xs text-ink-400">
+                      共 {progress.total} 個步驟{totalMinutes !== null && totalMinutes > 0 && `，預估 ${totalMinutes} 分鐘`}
+                    </p>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
+                      <div
+                        className="h-full rounded-full bg-aqua-500 transition-all"
+                        style={{ width: `${progress.total > 0 ? (progress.completed / progress.total) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
+              <StopTimeline trip={trip} plan={plan} now={now} />
+            </>
           )}
 
           <div className="mt-4 flex gap-2">

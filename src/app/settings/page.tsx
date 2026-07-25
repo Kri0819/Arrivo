@@ -12,6 +12,8 @@ import { Button } from "@/components/common/Button";
 import { clearAllLocalData } from "@/lib/storage";
 import { generateId } from "@/lib/id";
 import { APP_CONFIG } from "@/config/app";
+import { NearliMascot } from "@/components/home/NearliMascot";
+import { getTaskIcon } from "@/lib/prepIcons";
 
 export default function SettingsPage() {
   const { settings, updateSettings, isLoading } = useSettings();
@@ -27,6 +29,14 @@ export default function SettingsPage() {
   return (
     <div>
       <PageHeader title="設定" compact />
+
+      <div className="mb-2 flex items-center gap-3 rounded-xl2 border border-ink-100 bg-white p-4 shadow-soft">
+        <NearliMascot size={44} />
+        <div>
+          <p className="text-base font-medium text-ink-800">{APP_CONFIG.displayName}</p>
+          <p className="text-xs text-ink-400">{APP_CONFIG.shortTagline}</p>
+        </div>
+      </div>
 
       <section className="border-b border-ink-100 py-4">
         <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-ink-400">預設交通方式</h2>
@@ -108,11 +118,13 @@ export default function SettingsPage() {
       </Collapsible>
 
       <Collapsible title="常用準備事項名稱">
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-2">
-            {settings.frequentPreparationNames.map((name) => (
-              <span key={name} className="flex items-center gap-1 rounded-full bg-aqua-50 px-3 py-1.5 text-sm text-aqua-700">
-                {name}
+        <div className="space-y-1">
+          {settings.frequentPreparationNames.map((name) => {
+            const Icon = getTaskIcon(name);
+            return (
+              <div key={name} className="flex items-center gap-2.5 py-1.5">
+                <Icon size={16} className="shrink-0 text-ink-400" />
+                <span className="flex-1 text-sm text-ink-700">{name}</span>
                 <button
                   onClick={() =>
                     updateSettings({
@@ -121,13 +133,14 @@ export default function SettingsPage() {
                     })
                   }
                   aria-label={`移除${name}`}
+                  className="text-ink-300 hover:text-risk-500"
                 >
-                  <X size={12} />
+                  <X size={14} />
                 </button>
-              </span>
-            ))}
-          </div>
-          <div className="flex gap-2">
+              </div>
+            );
+          })}
+          <div className="flex gap-2 pt-1">
             <input
               value={newPrepName}
               onChange={(e) => setNewPrepName(e.target.value)}

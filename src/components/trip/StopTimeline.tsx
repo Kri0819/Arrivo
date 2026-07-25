@@ -3,15 +3,7 @@
 import { Check } from "lucide-react";
 import { Trip } from "@/types/trip";
 import { TripPlan } from "@/types/timeline";
-import { formatTime } from "@/lib/dateUtils";
-import { computePreparationPlan } from "@/lib/preparationTimeline";
-
-interface JourneyNode {
-  key: string;
-  title: string;
-  done: boolean;
-  meta?: string;
-}
+import { buildJourneyNodes, JourneyNode } from "@/lib/journeyNodes";
 
 /** 一個節點：打勾／實心／空心，主角是「這件事」本身，時間退成小字附註 */
 function NodeRow({ node, state }: { node: JourneyNode; state: "done" | "current" | "upcoming" }) {
@@ -48,38 +40,7 @@ function NodeRow({ node, state }: { node: JourneyNode; state: "done" | "current"
  * 時間只是每個節點旁邊安靜的附註。
  */
 export function StopTimeline({ trip, plan, now }: { trip: Trip; plan: TripPlan; now: Date }) {
-  const orderedStops = [...trip.stops].sort((a, b) => a.order - b.order);
-  const firstStopPlan = plan.stopPlans[0];
-  const prepPlans = firstStopPlan ? computePreparationPlan(trip.preparationTasks, firstStopPlan.mustLeaveAt, now) : [];
-
-  const nodes: JourneyNode[] = [];
-
-  for (const task of prepPlans) {
-    nodes.push({
-      key: `prep-${task.taskId}`,
-      title: task.name,
-      done: task.status === "completed",
-      meta: `${formatTime(task.plannedStartAt)}–${formatTime(task.plannedEndAt)}`,
-    });
-  }
-
-  orderedStops.forEach((stop, index) => {
-    const stopPlan = plan.stopPlans[index];
-    if (!stopPlan) return;
-    nodes.push({
-      key: `depart-${stop.id}`,
-      title: "出門",
-      done: Boolean(stop.actualDepartureTime),
-      meta: `${formatTime(stopPlan.mustLeaveAt)} 前`,
-    });
-    nodes.push({
-      key: `arrive-${stop.id}`,
-      title: `抵達${stop.name || "未命名地點"}`,
-      done: Boolean(stop.actualArrivalTime),
-      meta: `${formatTime(stopPlan.targetArrivalAt)}${stopPlan.riskStatus !== "comfortable" ? "・" + stopPlan.statusMessage : ""}`,
-    });
-  });
-
+  const nodes = buildJourneyNodes(trip, plan, now);
   const currentIndex = nodes.findIndex((n) => !n.done);
 
   return (

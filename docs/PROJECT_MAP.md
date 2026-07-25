@@ -3,7 +3,7 @@
 這份文件是專案的地圖，因為 Next.js App Router 的功能會分散在多個檔案裡。
 **每次版本更新都必須同步更新這份文件**，尤其是新增檔案、搬動邏輯，或新增/移除頁面時。
 
-目前版本：v0.1.11
+目前版本：v0.1.12
 
 ---
 
@@ -118,6 +118,8 @@ AI 解析相關：`src/lib/aiParser.ts`（本地 mock parser + 呼叫 API 的 cl
 
 `src/lib/homeGreeting.ts`：`computeHomeGreeting`，首頁標題／副標題文案（依 `trip.date` 與本地今天的關係）。
 
+`src/lib/journeyNodes.ts`（v0.1.12 新增）：`buildJourneyNodes` / `computeJourneyProgress`，把一趟行程拆成「每個準備事項＋每一站的出門與抵達」節點清單，統一算出「共幾個步驟、完成幾個」。`StopTimeline`、`TripCard`（行程列表的進度條）、行程詳情的摘要卡都共用這份計算，避免三個地方數字對不起來。
+
 ## 11. localStorage 與 migration 位置
 
 `src/lib/storage.ts`：
@@ -173,6 +175,7 @@ AI 解析相關：`src/lib/aiParser.ts`（本地 mock parser + 呼叫 API 的 cl
 - **v0.1.9**：首頁新增手繪 SVG 吉祥物（白色蛋形身體＋兩隻小腳＋腮紅笑臉），站在「現在該做什麼」畫面中央並有輕微晃動動畫。新增 `src/components/home/NearliMascot.tsx` 與 `globals.css` 的 `mascot-bob` 動畫，純視覺新增，沒有動任何資料或邏輯。
 - **v0.1.10**：首頁準備流程加入遊戲風格「任務跑道」（`TaskCarousel`，在 `NextStopCard.tsx` 內）：格子寬度依照事項預估分鐘數分配，吉祥物小球沿頂端隨進度移動，切換下一步時滑到下一格；格子上顯示事項名稱＋圖示（新增 `src/lib/prepIcons.tsx`），下方顯示分鐘數。同時在準備/出發畫面加回問候語＋抵達時間的頂部資訊列。純視覺，沒有動任何資料或邏輯。
 - **v0.1.11**：修正吉祥物身體為正圓形（`NearliMascot.tsx`）；`TaskCarousel` 的格子加上立體斜面（`skewX` 側邊）與依距離目前這步遠近的高低錯落（`translateY`），模擬參考圖的透視／斜路感。純視覺，沒有動任何資料或邏輯。
+- **v0.1.12**：依全站視覺參考圖更新行程列表（卡片式＋進度條）、行程詳情（新增摘要卡）、設定頁（吉祥物頭卡＋常用準備事項改圖示清單）。新增 `src/lib/journeyNodes.ts` 統一「幾個步驟、完成幾個」的計算，`StopTimeline`／`TripCard`／行程詳情摘要卡三處共用。刻意沒有做：手動建立改回單頁表單、AI 對話式追問、AI 學習設定／天氣設定／備份同步／登出（這些需要新功能或會改動 AI／已有的建立流程，見 README 說明）。
 
 ## 17. Design Language（v0.1.7）
 

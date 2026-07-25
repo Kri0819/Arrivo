@@ -56,12 +56,11 @@ export default function TripsPage() {
           return (
             <div key={key}>
               <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-ink-400">{GROUP_LABELS[key]}</h2>
-              <div>
-                {groupTrips.map((trip, index) => (
+              <div className="space-y-2.5">
+                {groupTrips.map((trip) => (
                   <TripCard
                     key={trip.id}
                     trip={trip}
-                    isLast={index === groupTrips.length - 1}
                     onDelete={() => {
                       if (confirm(`確定要刪除「${trip.title || "未命名行程"}」嗎？`)) {
                         removeTrip(trip.id);
